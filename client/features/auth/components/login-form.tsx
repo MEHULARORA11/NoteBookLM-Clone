@@ -59,6 +59,12 @@ export function LoginForm({
     const callbackUrl =
         searchParams.get("callbackUrl") ?? authRoutes.dashboard;
 
+        /**
+         * If there's no callbackUrl param (e.g. someone navigated to /login directly, not via a redirect), it falls back to authRoutes.dashboard — a sensible default.
+
+One subtlety worth noting: only the pathname is preserved, not the full URL — so in my example above, ?tab=pdf would be lost across the login round-trip unless someone deliberately extended this to also forward request.nextUrl.search. Minor, but worth knowing if a protected page ever relies on query params for its initial state.
+         */
+
     async function handleGoogleSignIn() {
         setIsLoading(true);
         setError(null);
@@ -75,7 +81,7 @@ export function LoginForm({
         }
 
         if (data?.url && data.redirect) {
-            window.location.href = data.url;
+            window.location.href = data.url;// ← the actual navigation happens here
             return;
         }
 

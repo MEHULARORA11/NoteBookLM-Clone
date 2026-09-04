@@ -19,7 +19,7 @@ app.use(
     }),
 );
 
-app.all("/api/auth/{*any}", toNodeHandler(auth));
+app.all("/api/auth/{*any}", toNodeHandler(auth)); // This one line mounts every Better Auth REST endpoint (/api/auth/sign-in/social, /api/auth/callback/google, /api/auth/get-session, /api/auth/sign-out, …) onto the Express app via toNodeHandler. Note it's registered before express.json() — Better Auth needs to parse the raw request itself.
 app.use(express.json());
 app.use("/api/inngest", serve({ client: inngest, functions }));
 app.get("/", (_req, res) => {
