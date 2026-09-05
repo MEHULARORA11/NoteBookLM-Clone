@@ -30,6 +30,7 @@ export const processSource = inngest.createFunction(
             await step.run("chunk-content", () =>
                 chunkSourceContent(
                     sourceId,
+                    // @ts-ignore
                     extracted.text,
                     extracted.pages,
                 ),
