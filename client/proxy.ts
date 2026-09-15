@@ -36,8 +36,28 @@ ts
 So the actual path is: middleware fetches :3000/api/auth/get-session → Next's rewrite engine intercepts that and forwards it to :8080/api/auth/get-session → response comes back → middleware gets the real session data. The backend URL is reached, just indirectly, through the rewrite you already found.
  */
 
+const KNOWN_ROUTE_PATTERNS: RegExp[] = [
+    /^\/$/,
+    /^\/login$/,
+    /^\/dashboard$/,
+    // /^\/settings\/memory$/,
+    // /^\/workspace\/[^/]+$/,
+    // /^\/workspace\/[^/]+\/learn$/,
+    // /^\/workspace\/[^/]+\/settings$/,
+    // /^\/workspace\/[^/]+\/sources$/,
+];
+
+function isKnownRoute(pathname: string) {
+    return KNOWN_ROUTE_PATTERNS.some((pattern) => pattern.test(pathname));
+}
+
 export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
+
+     if (!isKnownRoute(pathname)) {
+        return NextResponse.redirect(new URL(authRoutes.dashboard, request.url));
+    }
+
     const session = await fetchSession(request);
 
     if (isProtectedRoute(pathname) && !session) {
@@ -65,10 +85,10 @@ request.url → the full string "http://localhost:3000/workspace/123/sources?tab
 request.nextUrl.pathname → just "/workspace/123/sources"
  */
 
-export const config = {
-    matcher: ["/dashboard/:path*", "/workspace/:path*", "/login"],
-};
-
+export const config = { // this matches all routes like /sadvb/dsfcbds
+     matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"], // Yes — /dashboard/:path* matches /dashboard by itself too.
+};// also if no config is exported from this file , then nextjs middleware will run on every request
+// also exporting config is necessary to make nextjs function properly
 //wh requireAuth in each file uner (protected) when already proxy.ts is validating
 
 /**
